@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>約會邀請函</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: one centered "letter" card per step, a sticker-like single look (deliberately single-theme) */
+:root {
+  --bg: #ffe3e8;         /* blush paper */
+  --bg-dot: #ffd0da;
+  --card: #fffaf7;
+  --ink: #3b1830;        /* deep plum ink */
+  --muted: #8a5f78;
+  --cherry: #e8365d;     /* main accent */
+  --cherry-dark: #b9213f;
+  --mint: #2f9c86;       /* "recommended" tag */
+  --line: #f3c4cf;
+  --display: "Fredoka", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 16px/1.6 var(--body);
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 28px 22px 24px;
+  display: grid;
+  gap: 18px;
+  animation: pop .35s ease-out;
+}
+@keyframes pop { from { transform: translateY(10px) scale(.98); opacity: .4; } to { transform: none; opacity: 1; } }
+.step-dots { display: flex; gap: 6px; justify-content: center; }
+.step-dots span { width: 26px; height: 6px; border-radius: 3px; background: var(--line); }
+.step-dots span.on { background: var(--cherry); }
+.eyebrow { font: 600 13px/1 var(--display); letter-spacing: .12em; color: var(--cherry); text-transform: uppercase; text-align: center; margin: 0; }
+h1, h2 { margin: 0; text-align: center; text-wrap: balance; font-family: var(--body); font-weight: 900; line-height: 1.25; }
+h1 { font-size: clamp(28px, 7.5vw, 38px); }
+h2 { font-size: clamp(22px, 6vw, 28px); }
+.lead { margin: 0; text-align: center; color: var(--muted); }
+
+/* invite screen */
+.envelope { width: 120px; margin: 0 auto; display: block; }
+.answer-row { display: flex; gap: 14px; justify-content: center; align-items: center; min-height: 64px; flex-wrap: wrap; }
+.btn {
+  font: 700 18px/1 var(--body);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 14px 26px;
+  cursor: pointer;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .12s, box-shadow .12s, background .15s;
+  touch-action: manipulation;
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:focus-visible, .chip:focus-visible, .opt:focus-visible { outline: 3px solid var(--cherry); outline-offset: 3px; }
+.btn.primary { background: var(--cherry); color: #fff; }
+.btn.primary:hover { background: var(--cherry-dark); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; box-shadow: 3px 3px 0 var(--ink); transform: none; }
+#yesBtn { transition: transform .2s, font-size .2s, padding .2s; }
+#noBtn.flee { position: fixed; z-index: 30; transition: left .22s ease-out, top .22s ease-out; }
+.taunt { min-height: 1.6em; text-align: center; color: var(--cherry-dark); font-weight: 700; margin: 0; }
+
+/* chips + options */
+.label { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 15px/1 var(--body);
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.chip small { font-weight: 400; opacity: .7; margin-left: 4px; }
+input[type="date"] {
+  font: 500 15px var(--body); color: var(--ink); background: var(--card);
+  border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; min-height: 40px;
+}
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.opt {
+  position: relative;
+  text-align: left;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 12px 12px 12px;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  font: inherit;
+  min-width: 0;
+  transition: transform .12s, background .15s;
+}
+.opt .t { font-weight: 700; font-size: 16px; line-height: 1.3; }
+.opt .d { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.opt a { font-size: 13px; color: var(--cherry-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; justify-self: start; }
+.opt[aria-pressed="true"] { background: #ffe9ee; box-shadow: 3px 3px 0 var(--cherry); border-color: var(--cherry); }
+.opt[aria-pressed="true"]::after {
+  content: ""; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--cherry) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;
+}
+.opt.spin { background: #fff1c7; }
+.tag {
+  justify-self: start; font-size: 11px; font-weight: 700; letter-spacing: .05em;
+  color: #fff; background: var(--mint); border-radius: 6px; padding: 2px 7px; line-height: 1.5;
+}
+.helper-row { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.linkish { background: none; border: none; color: var(--cherry-dark); font: 700 15px var(--body); cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
+.nav { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+.nav .btn { padding: 12px 22px; font-size: 16px; }
+
+/* summary ticket */
+.ticket { border: 2px dashed var(--cherry); border-radius: 18px; padding: 16px; display: grid; gap: 12px; background: #fff5f7; }
+.ticket .when { font: 700 20px/1.3 var(--body); text-align: center; }
+.tl { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tl li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.tl time { font: 600 16px var(--display); color: var(--cherry); font-variant-numeric: tabular-nums; }
+.tl .what { font-weight: 700; }
+.tl .sub { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.copybox { width: 100%; min-height: 120px; font: 14px/1.6 var(--body); border: 2px solid var(--ink); border-radius: 12px; padding: 10px; color: var(--ink); background: var(--card); resize: vertical; }
+.toast { text-align: center; font-weight: 700; color: var(--mint); min-height: 1.4em; margin: 0; }
+
+canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+@media (max-width: 360px) { .opts { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+  #noBtn.flee { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<main id="app" aria-live="polite"></main>
+
+<script>
+/* ============================================================
+   改這裡就好 ↓
+   - link: 換成你找到的連結（Google 地圖、IG、官網都可以），沒有就留 null
+   - when: 適合的時段，用來自動推薦（lunch 午餐場 / afternoon 下午場 / night 晚上場）
+   - foods: 跟這個行程很搭的吃的（填下面 FOODS 的 id）
+   ============================================================ */
+const ACTIVITIES = [
+  { id: "movie",   t: "看電影",           d: "挑一部一起想看的，爆米花我買", when: ["afternoon", "night"], foods: ["hotpot", "ramen", "nightmarket"], link: null },
+  { id: "museum",  t: "逛展覽 / 美術館",   d: "慢慢走、拍拍照、聊聊天",       when: ["lunch", "afternoon"], foods: ["brunch", "dessert", "pasta"], link: null },
+  { id: "sunset",  t: "去海邊看夕陽",      d: "吹吹風，等天色變粉紅",         when: ["afternoon"], foods: ["seafood", "bbq"], link: null },
+  { id: "view",    t: "上山看夜景",        d: "城市的燈一路亮到很遠",         when: ["night"], foods: ["bbq", "hotpot"], link: null },
+  { id: "craft",   t: "手作課",           d: "陶藝、香氛蠟燭或銀飾，做一個帶回家", when: ["lunch", "afternoon"], foods: ["brunch", "dessert", "korean"], link: null },
+  { id: "cafe",    t: "貓咪 / 景觀咖啡廳", d: "找個舒服的位子坐一下午",       when: ["lunch", "afternoon"], foods: ["dessert", "brunch", "pasta"], link: null },
+  { id: "bowling", t: "保齡球 / 抓娃娃",   d: "輸的人請飲料",                when: ["afternoon", "night"], foods: ["korean", "bbq", "nightmarket"], link: null },
+  { id: "walk",    t: "逛夜市 / 老街散步", d: "邊走邊吃，看到什麼買什麼",      when: ["night"], foods: ["nightmarket", "thai"], link: null },
+];
+const FOODS = [
+  { id: "hotpot",      t: "火鍋",         d: "麻辣、昆布、壽喜燒都行" },
+  { id: "bbq",         t: "燒肉",         d: "我負責烤，你負責吃" },
+  { id: "ramen",       t: "拉麵 / 日式",   d: "拉麵、丼飯、壽司" },
+  { id: "korean",      t: "韓式",         d: "炸雞、部隊鍋、韓式烤肉" },
+  { id: "pasta",       t: "義大利麵 / 早午餐", d: "氣氛好一點的小餐館" },
+  { id: "brunch",      t: "早午餐",       d: "睡飽再出門" },
+  { id: "dessert",     t: "甜點下午茶",    d: "蛋糕、鬆餅、冰" },
+  { id: "thai",        t: "泰式 / 越式",   d: "酸酸辣辣很開胃" },
+  { id: "seafood",     t: "海鮮",         d: "海邊就要吃海鮮" },
+  { id: "nightmarket", t: "夜市小吃",      d: "雞排、地瓜球、珍奶" },
+];
+const SLOTS = [
+  { id: "lunch",     t: "午餐場", s: "12:00 開始", plan: [["12:00", "food"], ["14:00", "act"]] },
+  { id: "afternoon", t: "下午場", s: "14:00 開始", plan: [["14:00", "act"], ["18:00", "food"]] },
+  { id: "night",     t: "晚上場", s: "18:00 開始", plan: [["18:00", "food"], ["20:00", "act"]] },
+];
+const MAX_ACTS = 2;
+/* 手機推播：在 ntfy App 訂閱這個頻道名稱。名稱就像密碼，不要公開 */
+const NTFY_TOPIC = "date-jcqeersyesfp";
+const NO_TAUNTS = ["欸？按不到喔", "再想想看嘛", "這個按鈕壞掉了", "選左邊那個比較好", "你確定嗎", "跑掉了哈哈", "沒有這個選項喔"];
+/* ============================================================ */
+
+const app = document.getElementById("app");
+const state = { step: 0, date: null, slot: null, acts: [], food: null };
+const WD = "日一二三四五六";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) n.append(k.nodeType ? k : document.createTextNode(k));
+  return n;
+}
+const fmt = d => `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`;
+const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function fromIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function upcomingWeekend() {
+  const out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+  for (let i = 1; out.length < 4 && i < 20; i++) {
+    const x = new Date(d); x.setDate(d.getDate() + i);
+    if (x.getDay() === 6 || x.getDay() === 0) out.push(x);
+  }
+  return out;
+}
+function dots(n) { return el("div", { class: "step-dots", "aria-label": `第 ${n} 步，共 4 步` }, [1, 2, 3, 4].map(i => el("span", { class: i <= n ? "on" : "" }))); }
+function render() {
+  cleanupNo();
+  app.replaceChildren([viewInvite, viewDate, viewActs, viewFood, viewSummary][state.step]());
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+}
+function go(step) { state.step = step; render(); }
+
+/* ---------- step 0: the invite ---------- */
+let noBtnRef = null;
+function cleanupNo() { if (noBtnRef) { noBtnRef.remove(); noBtnRef = null; } }
+function viewInvite() {
+  let dodges = 0;
+  const taunt = el("p", { class: "taunt" });
+  const yes = el("button", { class: "btn primary", id: "yesBtn", type: "button", onclick: () => { celebrate(); go(1); } }, "好啊！");
+  const no = el("button", { class: "btn", id: "noBtn", type: "button" }, "不要");
+  noBtnRef = no;
+  function flee(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const r = no.getBoundingClientRect();
+    if (!no.classList.contains("flee")) {
+      // leave a placeholder so the yes button does not jump
+      no.after(el("span", { style: `display:inline-block;width:${r.width}px;height:${r.height}px` }));
+      no.style.left = r.left + "px"; no.style.top = r.top + "px";
+      no.classList.add("flee");
+      document.body.append(no);
+    }
+    const yr = yes.getBoundingClientRect();
+    const pad = 16, W = innerWidth, H = innerHeight;
+    let x, y, tries = 0;
+    do {
+      x = pad + Math.random() * Math.max(0, W - r.width - pad * 2);
+      y = pad + 40 + Math.random() * Math.max(0, H - r.height - pad * 2 - 40);
+      tries++;
+    } while (tries < 30 && (
+      (x < yr.right + 12 && x + r.width > yr.left - 12 && y < yr.bottom + 12 && y + r.height > yr.top - 12) ||
+      Math.hypot(x - r.left, y - r.top) < 90));
+    no.style.left = x + "px"; no.style.top = y + "px";
+    dodges++;
+    taunt.textContent = NO_TAUNTS[(dodges - 1) % NO_TAUNTS.length];
+    const s = Math.min(1 + dodges * 0.08, 1.6);
+    yes.style.transform = `scale(${s})`;
+  }
+  no.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") flee(e); });
+  no.addEventListener("pointerdown", flee);
+  no.addEventListener("touchstart", flee, { passive: false });
+  no.addEventListener("click", flee);
+  no.addEventListener("focus", () => flee());
+
+  return el("section", { class: "card" },
+    envelopeSvg(),
+    el("p", { class: "eyebrow" }, "A little invitation"),
+    el("h1", {}, "這個週末，", el("br"), "可以跟我去約會嗎？"),
+    el("p", { class: "lead" }, "認真問的，請誠實回答"),
+    el("div", { class: "answer-row" }, yes, no),
+    taunt
+  );
+}
+function envelopeSvg() {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 120 90"); s.setAttribute("class", "envelope"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = `
+    <rect x="6" y="18" width="108" height="66" rx="8" fill="#fff" stroke="#3b1830" stroke-width="3"/>
+    <path d="M8 22 L60 58 L112 22" fill="none" stroke="#3b1830" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 48 C52 40 40 44 44 54 C47 61 60 68 60 68 C60 68 73 61 76 54 C80 44 68 40 60 48 Z" fill="#e8365d" stroke="#3b1830" stroke-width="2.5"/>`;
+  return s;
+}
+
+/* ---------- step 1: day + time ---------- */
+function viewDate() {
+  const days = upcomingWeekend();
+  const next = el("button", { class: "btn primary", type: "button", disabled: !(state.date && state.slot), onclick: () => go(2) }, "下一步");
+  const refresh = () => { next.disabled = !(state.date && state.slot); };
+  const dateChips = el("div", { class: "chips" });
+  const custom = el("input", { type: "date", id: "customDate", "aria-label": "選其他日期", min: isoOf(new Date()) });
+  function drawDates() {
+    dateChips.replaceChildren(...days.map(d => el("button", {
+      class: "chip", type: "button", "aria-pressed": String(state.date === isoOf(d)),
+      onclick: () => { state.date = isoOf(d); custom.value = ""; drawDates(); refresh(); }
+    }, fmt(d))));
+  }
+  custom.addEventListener("change", () => { if (custom.value) { state.date = custom.value; drawDates(); refresh(); } });
+  if (state.date && !days.some(d => isoOf(d) === state.date)) custom.value = state.date;
+  drawDates();
+  const slotChips = el("div", { class: "chips" });
+  function drawSlots() {
+    slotChips.replaceChildren(...SLOTS.map(s => el("button", {
+      class: "chip", type: "button", "aria-pressed": String(state.slot === s.id),
+      onclick: () => { state.slot = s.id; drawSlots(); refresh(); }
+    }, s.t, el("small", {}, s.s))));
+  }
+  drawSlots();
+  return el("section", { class: "card" },
+    dots(1),
+    el("h2", {}, "耶！那哪天比較方便？"),
+    el("div", {}, el("p", { class: "label" }, "日期"), dateChips),
+    el("div", { class: "helper-row" }, el("span", { class: "lead" }, "都不行的話："), custom),
+    el("div", {}, el("p", { class: "label" }, "時段"), slotChips),
+    el("div", { class: "nav" }, el("button", { class: "linkish", type: "button", onclick: () => go(0) }, "上一步"), next)
+  );
+}
+
+/* ---------- step 2: where to go ---------- */
+function viewActs() {
+  const grid = el("div", { class: "opts" });
+  const next = el("button", { class: "btn primary", type: "button", onclick: () => go(3) }, "下一步");
+  const hint = el("p", { class: "lead" });
+  const ordered = [...ACTIVITIES].sort((a, b) => (b.when.includes(state.slot)) - (a.when.includes(state.slot)));
+  function draw() {
+    state.acts = state.acts.filter(id => ACTIVITIES.some(a => a.id === id));
+    next.disabled = state.acts.length === 0;
+    hint.textContent = `最多選 ${MAX_ACTS} 個（已選 ${state.acts.length}）`;
+    grid.replaceChildren(...ordered.map(a => optCard(a, state.acts.includes(a.id), a.when.includes(state.slot) ? "這個時段推薦" : null, () => {
+      if (state.acts.includes(a.id)) state.acts = state.acts.filter(x => x !== a.id);
+      else { state.acts.push(a.id); if (state.acts.length > MAX_ACTS) state.acts.shift(); }
+      draw();
+    })));
+  }
+  draw();
+  const surprise = el("button", { class: "linkish", type: "button", onclick: () => {
+    const pool = ACTIVITIES.filter(a => a.when.includes(state.slot));
+    roulette(grid, ordered, pool.length ? pool : ACTIVITIES, pick => { state.acts = [pick.id]; draw(); });
+  } }, "選不出來？幫我決定");
+  return el("section", { class: "card" },
+    dots(2),
+    el("h2", {}, "想去哪裡玩？"),
+    hint,
+    grid,
+    el("div", { class: "helper-row" }, surprise),
+    el("div", { class: "nav" }, el("button", { class: "linkish", type: "button", onclick: () => go(1) }, "上一步"), next)
+  );
+}
+
+/* ---------- step 3: what to eat ---------- */
+function viewFood() {
+  const grid = el("div", { class: "opts" });
+  const next = el("button", { class: "btn primary", type: "button", onclick: () => { celebrate(); go(4); } }, "完成！");
+  const good = new Set(state.acts.flatMap(id => ACTIVITIES.find(a => a.id === id)?.foods || []));
+  const ordered = [...FOODS].sort((a, b) => good.has(b.id) - good.has(a.id));
+  function draw() {
+    next.disabled = !state.food;
+    grid.replaceChildren(...ordered.map(f => optCard(f, state.food === f.id, good.has(f.id) ? "跟行程很搭" : null, () => {
+      state.food = state.food === f.id ? null : f.id; draw();
+    })));
+  }
+  draw();
+  const surprise = el("button", { class: "linkish", type: "button", onclick: () => {
+    const pool = FOODS.filter(f => good.has(f.id));
+    roulette(grid, ordered, pool.length ? pool : FOODS, pick => { state.food = pick.id; draw(); });
+  } }, "都可以啦，你幫我選");
+  return el("section", { class: "card" },
+    dots(3),
+    el("h2", {}, "那要吃什麼？"),
+    el("p", { class: "lead" }, "選一個最想吃的"),
+    grid,
+    el("div", { class: "helper-row" }, surprise),
+    el("div", { class: "nav" }, el("button", { class: "linkish", type: "button", onclick: () => go(2) }, "上一步"), next)
+  );
+}
+
+function optCard(item, on, tag, onPick) {
+  const card = el("div", { class: "opt", role: "button", tabindex: "0", "aria-pressed": String(on), "data-id": item.id,
+    onclick: e => { if (e.target.closest("a")) return; onPick(); },
+    onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(); } } },
+    tag ? el("span", { class: "tag" }, tag) : null,
+    el("span", { class: "t" }, item.t),
+    el("span", { class: "d" }, item.d),
+    item.link && /^https:\/\//.test(item.link) ? el("a", { href: item.link, target: "_blank", rel: "noopener" }, "看看這個") : null
+  );
+  return card;
+}
+
+/* flashes through cards like a little roulette, then lands on a pick */
+function roulette(grid, ordered, pool, done) {
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (reduceMotion) return done(pick);
+  const cards = [...grid.children];
+  const target = ordered.findIndex(x => x.id === pick.id);
+  const total = cards.length * 2 + target;
+  let i = 0;
+  (function tick() {
+    cards.forEach(c => c.classList.remove("spin"));
+    cards[i % cards.length].classList.add("spin");
+    if (i >= total) { setTimeout(() => done(pick), 250); return; }
+    i++;
+    setTimeout(tick, 40 + Math.pow(i / total, 3) * 260);
+  })();
+}
+
+/* ---------- step 4: summary ---------- */
+function viewSummary() {
+  const slot = SLOTS.find(s => s.id === state.slot);
+  const acts = state.acts.map(id => ACTIVITIES.find(a => a.id === id));
+  const food = FOODS.find(f => f.id === state.food);
+  const when = `${fmt(fromIso(state.date))} ${slot.t}`;
+  const rows = slot.plan.map(([time, kind]) => kind === "food"
+    ? { time, what: `吃 ${food.t}`, sub: food.d }
+    : { time, what: acts.map(a => a.t).join(" ＋ "), sub: acts.length > 1 ? "兩個都去" : acts[0].d });
+  const text = `約會確認！\n${when}\n` + rows.map(r => `${r.time}  ${r.what}`).join("\n") + `\n\n不見不散`;
+  const box = el("textarea", { class: "copybox", id: "copyText", readonly: true, "aria-label": "行程文字" });
+  box.value = text;
+  const toast = el("p", { class: "toast", role: "status" }, "正在傳給我…");
+  const fallback = el("div", { hidden: true, style: "display:grid;gap:12px" });
+  const copy = el("button", { class: "btn primary", type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(text); toast.textContent = "複製好了，貼到聊天室傳給我吧"; }
+    catch { box.focus(); box.select(); toast.textContent = "已幫你選取文字，長按或 Ctrl+C 複製"; }
+  } }, "複製行程，傳給我");
+  fallback.append(el("div", { class: "answer-row" }, copy), box);
+
+  // send once per distinct plan (going back and changing sends the update)
+  if (state.sent !== text) {
+    const isUpdate = !!state.sent;
+    fetch("https://ntfy.sh/", {
+      method: "POST",
+      body: JSON.stringify({ topic: NTFY_TOPIC, title: isUpdate ? "她改了約會行程" : "她答應約會了！", message: text, tags: ["heart"], priority: 5 })
+    }).then(r => {
+      if (!r.ok) throw new Error(r.status);
+      state.sent = text;
+      toast.textContent = "已經傳給我了，等我聯絡你";
+    }).catch(() => {
+      toast.textContent = "網路好像怪怪的，沒傳出去，幫我複製傳給我";
+      fallback.hidden = false;
+    });
+  } else {
+    toast.textContent = "已經傳給我了，等我聯絡你";
+  }
+
+  return el("section", { class: "card" },
+    dots(4),
+    el("p", { class: "eyebrow" }, "It's a date"),
+    el("h2", {}, "就這麼說定了！"),
+    el("div", { class: "ticket" },
+      el("div", { class: "when" }, when),
+      el("ul", { class: "tl" }, rows.map(r => el("li", {}, el("time", {}, r.time), el("span", { class: "what" }, r.what, el("span", { class: "sub" }, r.sub)))))
+    ),
+    toast,
+    fallback,
+    el("div", { class: "nav" }, el("button", { class: "linkish", type: "button", onclick: () => go(3) }, "想改一下"), el("span", { class: "lead" }, "等你的訊息"))
+  );
+}
+
+/* ---------- hearts confetti ---------- */
+const cv = document.getElementById("fx"), cx = cv.getContext("2d");
+let parts = [], raf = 0;
+function celebrate() {
+  if (reduceMotion) return;
+  const dpr = devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const colors = ["#e8365d", "#ff8fab", "#ffc2d1", "#b9213f", "#2f9c86"];
+  for (let i = 0; i < 70; i++) parts.push({
+    x: innerWidth / 2, y: innerHeight * 0.55,
+    vx: (Math.random() - .5) * 12, vy: -6 - Math.random() * 9,
+    s: 8 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .2,
+    c: colors[i % colors.length], life: 0
+  });
+  if (!raf) raf = requestAnimationFrame(frame);
+}
+function heart(x, y, s, r, c) {
+  cx.save(); cx.translate(x, y); cx.rotate(r); cx.scale(s / 16, s / 16); cx.fillStyle = c;
+  cx.beginPath(); cx.moveTo(0, 5); cx.bezierCurveTo(-9, -2, -6, -11, 0, -6); cx.bezierCurveTo(6, -11, 9, -2, 0, 5); cx.fill(); cx.restore();
+}
+function frame() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.y < innerHeight + 40 && p.life < 200);
+  for (const p of parts) { p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++; heart(p.x, p.y, p.s, p.r, p.c); }
+  raf = parts.length ? requestAnimationFrame(frame) : 0;
+  if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+render();
+</script>
+</body>
+</html>
