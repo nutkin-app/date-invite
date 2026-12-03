@@ -152,6 +152,13 @@ input[type="date"] {
 .copybox { width: 100%; min-height: 120px; font: 14px/1.6 var(--body); border: 2px solid var(--ink); border-radius: 12px; padding: 10px; color: var(--ink); background: var(--card); resize: vertical; }
 .toast { text-align: center; font-weight: 700; color: var(--mint); min-height: 1.4em; margin: 0; }
 
+.opts.wide { grid-template-columns: minmax(0, 1fr); }
+.opt .info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.opt .links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; }
+.opt .links a { padding: 4px 0; }
+.opt.closed { opacity: .45; cursor: not-allowed; border-style: dashed; }
+.tag.off { background: var(--muted); }
+
 canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
 @media (max-width: 360px) { .opts { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
@@ -168,19 +175,33 @@ canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
 <script>
 /* ============================================================
    改這裡就好 ↓
-   - link: 換成你找到的連結（Google 地圖、IG、官網都可以），沒有就留 null
-   - when: 適合的時段，用來自動推薦（lunch 午餐場 / afternoon 下午場 / night 晚上場）
+   - links: 按鈕，[按鈕文字, 網址]，可以放好幾個（IG 影片、Google 地圖…），沒有就留 []
+   - info: 小字補充（價錢、營業時間）
+   - when: 這個時段能去才列（lunch 午餐場 / afternoon 下午場 / night 晚上場），其他時段會反灰
    - foods: 跟這個行程很搭的吃的（填下面 FOODS 的 id）
    ============================================================ */
+const MAP = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const IG = id => "https://www.instagram.com/reel/" + id + "/";
 const ACTIVITIES = [
-  { id: "movie",   t: "看電影",           d: "挑一部一起想看的，爆米花我買", when: ["afternoon", "night"], foods: ["hotpot", "ramen", "nightmarket"], link: null },
-  { id: "museum",  t: "逛展覽 / 美術館",   d: "慢慢走、拍拍照、聊聊天",       when: ["lunch", "afternoon"], foods: ["brunch", "dessert", "pasta"], link: null },
-  { id: "sunset",  t: "去海邊看夕陽",      d: "吹吹風，等天色變粉紅",         when: ["afternoon"], foods: ["seafood", "bbq"], link: null },
-  { id: "view",    t: "上山看夜景",        d: "城市的燈一路亮到很遠",         when: ["night"], foods: ["bbq", "hotpot"], link: null },
-  { id: "craft",   t: "手作課",           d: "陶藝、香氛蠟燭或銀飾，做一個帶回家", when: ["lunch", "afternoon"], foods: ["brunch", "dessert", "korean"], link: null },
-  { id: "cafe",    t: "貓咪 / 景觀咖啡廳", d: "找個舒服的位子坐一下午",       when: ["lunch", "afternoon"], foods: ["dessert", "brunch", "pasta"], link: null },
-  { id: "bowling", t: "保齡球 / 抓娃娃",   d: "輸的人請飲料",                when: ["afternoon", "night"], foods: ["korean", "bbq", "nightmarket"], link: null },
-  { id: "walk",    t: "逛夜市 / 老街散步", d: "邊走邊吃，看到什麼買什麼",      when: ["night"], foods: ["nightmarket", "thai"], link: null },
+  { id: "smoke",   t: "又見一炊煙", d: "無菜單下午茶，坐在一片綠意裡慢慢吃",
+    info: "一人 $450＋10%｜下午茶 15:00–17:00，平日不能預約",
+    when: ["lunch", "afternoon"], foods: ["hotpot", "korean", "ramen"],
+    links: [["看介紹影片", IG("Dc6U4v5SEEO")], ["地圖", MAP("又見一炊煙")]] },
+  { id: "3hills",  t: "三丘景觀餐廳", d: "苗栗勝興車站旁的聖誕森林小屋，吃小火鍋、喝擂茶拿鐵，有店貓跟狗狗",
+    info: "10:30–17:30｜12 月部分週末開到 19:00",
+    when: ["lunch", "afternoon"], foods: ["bbq", "ramen", "nightmarket"],
+    links: [["看介紹影片", IG("DgXb7mtT3Ft")], ["再看一支", IG("Dgcj7SCqC4Q")], ["地圖", MAP("三丘景觀餐廳 3 Hills café 勝興車站")]] },
+  { id: "snowwood", t: "沐心泉休閒農場", d: "新社白雪木花季＋黃金楓，整片白白的超好拍",
+    info: "$200（$100 可抵消費）｜9:30–18:00｜花季到 1/3",
+    when: ["lunch", "afternoon"], foods: ["hotpot", "bbq", "dessert"],
+    links: [["看介紹影片", IG("DgXA0XTzsnC")], ["地圖", MAP("沐心泉休閒農場 新社")]] },
+  { id: "carefree", t: "享自在自然生態園區", d: "北屯森林裡會飄雪的聖誕造景，還能看水豚、做多肉小森林",
+    info: "$100（$50 可抵消費）｜平日 10:00–17:00，假日到 17:30",
+    when: ["lunch", "afternoon"], foods: ["hotpot", "korean", "dessert"],
+    links: [["看介紹影片", IG("DgH9A3Tt5Qd")], ["地圖", MAP("享自在自然生態園區")]] },
+  { id: "movie",   t: "看電影",     d: "挑一部一起想看的，爆米花我買", info: null, when: ["afternoon", "night"], foods: ["hotpot", "ramen", "nightmarket"], links: [] },
+  { id: "view",    t: "上山看夜景", d: "城市的燈一路亮到很遠",       info: null, when: ["night"], foods: ["bbq", "hotpot"], links: [] },
+  { id: "walk",    t: "逛夜市",     d: "邊走邊吃，看到什麼買什麼",    info: null, when: ["night"], foods: ["nightmarket", "thai"], links: [] },
 ];
 const FOODS = [
   { id: "hotpot",      t: "火鍋",         d: "麻辣、昆布、壽喜燒都行" },
@@ -336,19 +357,20 @@ function viewDate() {
 
 /* ---------- step 2: where to go ---------- */
 function viewActs() {
-  const grid = el("div", { class: "opts" });
+  const grid = el("div", { class: "opts wide" });
   const next = el("button", { class: "btn primary", type: "button", onclick: () => go(3) }, "下一步");
   const hint = el("p", { class: "lead" });
-  const ordered = [...ACTIVITIES].sort((a, b) => (b.when.includes(state.slot)) - (a.when.includes(state.slot)));
+  const open = a => a.when.includes(state.slot);
+  const ordered = [...ACTIVITIES].sort((a, b) => open(b) - open(a));
   function draw() {
-    state.acts = state.acts.filter(id => ACTIVITIES.some(a => a.id === id));
+    state.acts = state.acts.filter(id => ACTIVITIES.some(a => a.id === id && open(a)));
     next.disabled = state.acts.length === 0;
-    hint.textContent = `最多選 ${MAX_ACTS} 個（已選 ${state.acts.length}）`;
-    grid.replaceChildren(...ordered.map(a => optCard(a, state.acts.includes(a.id), a.when.includes(state.slot) ? "這個時段推薦" : null, () => {
+    hint.textContent = `最多選 ${MAX_ACTS} 個（已選 ${state.acts.length}），點「看介紹影片」可以先看看`;
+    grid.replaceChildren(...ordered.map(a => optCard(a, state.acts.includes(a.id), a.links?.length ? "有介紹影片" : null, () => {
       if (state.acts.includes(a.id)) state.acts = state.acts.filter(x => x !== a.id);
       else { state.acts.push(a.id); if (state.acts.length > MAX_ACTS) state.acts.shift(); }
       draw();
-    })));
+    }, !open(a))));
   }
   draw();
   const surprise = el("button", { class: "linkish", type: "button", onclick: () => {
@@ -392,14 +414,17 @@ function viewFood() {
   );
 }
 
-function optCard(item, on, tag, onPick) {
-  const card = el("div", { class: "opt", role: "button", tabindex: "0", "aria-pressed": String(on), "data-id": item.id,
-    onclick: e => { if (e.target.closest("a")) return; onPick(); },
-    onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(); } } },
-    tag ? el("span", { class: "tag" }, tag) : null,
+function optCard(item, on, tag, onPick, closed = false) {
+  const links = (item.links || []).filter(([, u]) => /^https:\/\//.test(u));
+  const card = el("div", { class: "opt" + (closed ? " closed" : ""), role: "button", tabindex: closed ? "-1" : "0",
+    "aria-pressed": String(on), "aria-disabled": closed ? "true" : null, "data-id": item.id,
+    onclick: e => { if (e.target.closest("a") || closed) return; onPick(); },
+    onkeydown: e => { if (e.target.closest("a") || closed) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(); } } },
+    closed ? el("span", { class: "tag off" }, "這個時段沒開") : tag ? el("span", { class: "tag" }, tag) : null,
     el("span", { class: "t" }, item.t),
     el("span", { class: "d" }, item.d),
-    item.link && /^https:\/\//.test(item.link) ? el("a", { href: item.link, target: "_blank", rel: "noopener" }, "看看這個") : null
+    item.info ? el("span", { class: "info" }, item.info) : null,
+    links.length ? el("span", { class: "links" }, links.map(([label, u]) => el("a", { href: u, target: "_blank", rel: "noopener" }, label))) : null
   );
   return card;
 }
